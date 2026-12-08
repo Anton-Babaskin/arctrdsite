@@ -804,6 +804,8 @@
     if (!row){
       location.replace('products.html');
     } else {
+      // language switch keeps the same product
+      $$('.lang a:not(.on)').forEach(function(a){ a.href = a.getAttribute('href') + '?id=' + id; });
       var TABLE = LANG === 'tr' ? INFO_TR : INFO;
       var meta = TABLE[id] || INFO[id] || { d:'', s:[], u:[] };
       var siblings = PRODUCTS.filter(function(p){ return p[2] === row[2] && p[1] !== id; }).slice(0, 4);
