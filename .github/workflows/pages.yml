@@ -58,7 +58,7 @@ jobs:
             echo "::notice::Pages source is '$type'. Set Settings → Pages → Source to 'GitHub Actions' to publish from this workflow."
           fi
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: steps.source.outputs.type == 'workflow'
         with:
           path: _site
