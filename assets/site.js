@@ -18,8 +18,9 @@
     en:{ more:'More details', allTitle:'All 25 positions',
          allSub:'Long products, semi-finished, ferroalloys, chemicals, raw materials and gases',
          allLink:'Open the catalogue', slide:'Slide ',
-         copied:'Copied', fill:'Please fill in all fields', sent:'Message sent',
-         thanks:'Thank you — our specialist will contact you shortly', send:'Send message',
+         copied:'Copied', fill:'Please fill in all fields', sent:'Opening your mail app',
+         thanks:'Your mail app should open with the message ready. If nothing opened, write to us at {mail}',
+         subject:'Website enquiry', send:'Send message',
          enquiry:'Enquiry: ', fields:'Volume:\nGrade or standard:\nDestination:\nDelivery terms:',
          vol:'Production volume', spec:'Specification', app:'Application',
          askT:'Specification on request',
@@ -28,8 +29,9 @@
     tr:{ more:'Daha fazla detay', allTitle:'25 kalemin tamamı',
          allSub:'Uzun ürünler, yarı mamuller, ferroalaşımlar, kimyasallar, hammaddeler ve gazlar',
          allLink:'Kataloğu aç', slide:'Slayt ',
-         copied:'Kopyalandı', fill:'Lütfen tüm alanları doldurun', sent:'Mesaj gönderildi',
-         thanks:'Teşekkürler — uzmanımız kısa süre içinde sizinle iletişime geçecektir', send:'Mesaj gönder',
+         copied:'Kopyalandı', fill:'Lütfen tüm alanları doldurun', sent:'E-posta uygulamanız açılıyor',
+         thanks:'Mesajınız e-posta uygulamanızda hazır olarak açılmalı. Hiçbir şey açılmadıysa bize {mail} adresine yazın',
+         subject:'Web sitesi üzerinden talep', send:'Mesaj gönder',
          enquiry:'Talep: ', fields:'Miktar:\nKalite veya standart:\nVarış noktası:\nTeslim koşulu:',
          vol:'Üretim hacmi', spec:'Spesifikasyon', app:'Kullanım alanları',
          askT:'Spesifikasyon talep üzerine',
@@ -781,12 +783,12 @@
      toast + copy to clipboard
      ============================================================ */
   var toast = $('#toast'), tt;
-  function say(msg){
+  function say(msg, ms){
     if (!toast) return;
     toast.textContent = msg;
     toast.classList.add('on');
     clearTimeout(tt);
-    tt = setTimeout(function(){ toast.classList.remove('on'); }, 2200);
+    tt = setTimeout(function(){ toast.classList.remove('on'); }, ms || 2200);
   }
   $$('[data-copy]').forEach(function(el){
     el.addEventListener('click', function(){
@@ -903,17 +905,21 @@
       e.preventDefault();
       var name = $('#f-name').value.trim(), mail = $('#f-mail').value.trim(), msg = $('#f-msg').value.trim();
       if (!name || !mail || !msg || mail.indexOf('@') < 1){ say(UI.fill); return; }
-      if (submit.classList.contains('loading')) return;
-      submit.classList.add('loading');
-      /* demo endpoint — wire to the real handler on integration */
-      setTimeout(function(){
-        submit.classList.remove('loading');
-        submit.classList.add('done');
-        $('.lbl', submit).textContent = UI.sent;
-        say(UI.thanks);
-        form.reset();
-        setTimeout(function(){ submit.classList.remove('done'); $('.lbl', submit).textContent = UI.send; }, 4000);
-      }, 1300);
+      if (submit.classList.contains('done')) return;
+      /* a static host has no server to receive the form, so the enquiry
+         goes out through the visitor's own mail app, addressed to the
+         office address published on the page. Nothing is stored or sent
+         anywhere else, and the fields stay filled in case no app opens. */
+      var link = $('a[href^="mailto:"]');
+      var to = link ? link.getAttribute('href').replace(/^mailto:/i, '').split('?')[0] : 'office@arc-trading.com';
+      var url = 'mailto:' + to +
+        '?subject=' + encodeURIComponent(UI.subject + ' — ' + name) +
+        '&body=' + encodeURIComponent(msg + '\n\n—\n' + name + '\n' + mail);
+      submit.classList.add('done');
+      $('.lbl', submit).textContent = UI.sent;
+      say(UI.thanks.replace('{mail}', to), 8000);
+      location.href = url;
+      setTimeout(function(){ submit.classList.remove('done'); $('.lbl', submit).textContent = UI.send; }, 4000);
     });
   }
 
