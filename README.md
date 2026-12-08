@@ -18,7 +18,7 @@ Live site: **https://arc-trading.com**
 | `products.html` | Full catalogue with a group filter |
 | `product.html` | Product page, rendered from `?id=uN` |
 | `about.html`, `industries.html`, `logistics.html`, `quality.html` | Company, sectors, delivery, quality and standards |
-| `contact.html` | Contacts, enquiry form, map |
+| `contact.html` | Contacts and map |
 | `404.html` | "Page not found" |
 | `en/` | The same pages in English |
 | `tr/`, `service/` | Redirects that keep the old site's links working |
@@ -58,7 +58,7 @@ One-time setting: **Settings → Pages → Source: GitHub Actions**. The custom 
   ```bash
   curl -s URL | openssl dgst -sha384 -binary | openssl base64 -A
   ```
-- The contact form has no server behind it: it opens the visitor's mail app with a ready letter to the office address. Nothing is stored or sent to third parties.
+- The site has no forms: visitors write by e-mail or call. The CSP forbids forms (`form-action 'none'`).
 - Images go into the repository without metadata (camera, GPS, author, software).
 - No passwords, keys or personal notes in the repository: `.gitignore` blocks the common cases.
 - How to report a vulnerability: [SECURITY.md](SECURITY.md).

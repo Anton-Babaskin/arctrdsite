@@ -18,10 +18,7 @@
     en:{ more:'More details', allTitle:'All 25 positions',
          allSub:'Long products, semi-finished, ferroalloys, chemicals, raw materials and gases',
          allLink:'Open the catalogue', slide:'Slide ',
-         copied:'Copied', fill:'Please fill in all fields', sent:'Opening your mail app',
-         thanks:'Your mail app should open with the message ready. If nothing opened, write to us at {mail}',
-         subject:'Website enquiry', send:'Send message',
-         enquiry:'Enquiry: ', fields:'Volume:\nGrade or standard:\nDestination:\nDelivery terms:',
+         copied:'Copied',
          vol:'Production volume', spec:'Specification', app:'Application',
          askT:'Specification on request',
          askB:'This position is supplied to the buyer\u2019s specification. Send us the grade, standard, size and volume you need and we will confirm what the mills in the network can produce.',
@@ -29,10 +26,7 @@
     tr:{ more:'Daha fazla detay', allTitle:'25 kalemin tamamı',
          allSub:'Uzun ürünler, yarı mamuller, ferroalaşımlar, kimyasallar, hammaddeler ve gazlar',
          allLink:'Kataloğu aç', slide:'Slayt ',
-         copied:'Kopyalandı', fill:'Lütfen tüm alanları doldurun', sent:'E-posta uygulamanız açılıyor',
-         thanks:'Mesajınız e-posta uygulamanızda hazır olarak açılmalı. Hiçbir şey açılmadıysa bize {mail} adresine yazın',
-         subject:'Web sitesi üzerinden talep', send:'Mesaj gönder',
-         enquiry:'Talep: ', fields:'Miktar:\nKalite veya standart:\nVarış noktası:\nTeslim koşulu:',
+         copied:'Kopyalandı',
          vol:'Üretim hacmi', spec:'Spesifikasyon', app:'Kullanım alanları',
          askT:'Spesifikasyon talep üzerine',
          askB:'Bu kalem alıcının spesifikasyonuna göre tedarik edilir. İhtiyacınız olan kaliteyi, standardı, ölçüyü ve miktarı iletin; ağdaki fabrikaların neyi üretebileceğini teyit edelim.',
@@ -783,12 +777,12 @@
      toast + copy to clipboard
      ============================================================ */
   var toast = $('#toast'), tt;
-  function say(msg, ms){
+  function say(msg){
     if (!toast) return;
     toast.textContent = msg;
     toast.classList.add('on');
     clearTimeout(tt);
-    tt = setTimeout(function(){ toast.classList.remove('on'); }, ms || 2200);
+    tt = setTimeout(function(){ toast.classList.remove('on'); }, 2200);
   }
   $$('[data-copy]').forEach(function(el){
     el.addEventListener('click', function(){
@@ -858,11 +852,9 @@
             '<p class="eyebrow">' + UI.spec + '</p>' +
             '<h2>' + UI.askT + '</h2>' +
             '<p>' + UI.askB + '</p>' +
-            '<a class="btn btn--amber" href="contact.html?product=' +
-              encodeURIComponent(row[0]) + '" data-mag>' + UI.askC + ' ' + ARROW + '</a>' +
+            '<a class="btn btn--amber" href="contact.html" data-mag>' + UI.askC + ' ' + ARROW + '</a>' +
           '</div>';
       }
-      $('#d-ask').href = 'contact.html?product=' + encodeURIComponent(row[0]);
       $('#d-prev').href = 'product.html?id=' + prev[1];
       $('#d-prev-t').textContent = prev[0].split(' | ')[0];
       $('#d-next').href = 'product.html?id=' + next[1];
@@ -876,16 +868,6 @@
     }
   }
 
-  /* an enquiry that arrives from a product page starts with it filled in */
-  var pre = (location.search.match(/[?&]product=([^&]+)/) || [])[1];
-  if (pre && $('#f-msg')){
-    try {
-      var nameOf = decodeURIComponent(pre.replace(/\+/g, ' '));
-      $('#f-msg').value = UI.enquiry + nameOf + '\n\n' + UI.fields;
-      $('#f-msg').setAttribute('placeholder', ' ');
-    } catch (e) {}
-  }
-
   /* ============================================================
      map — the embed only takes gestures once it is asked for
      ============================================================ */
@@ -894,33 +876,6 @@
     var wake = function(){ map.classList.add('live'); };
     map.addEventListener('click', wake);
     map.addEventListener('touchstart', wake, { passive: true });
-  }
-
-  /* ============================================================
-     contact form
-     ============================================================ */
-  var form = $('#form'), submit = $('#submit');
-  if (form && submit){
-    form.addEventListener('submit', function(e){
-      e.preventDefault();
-      var name = $('#f-name').value.trim(), mail = $('#f-mail').value.trim(), msg = $('#f-msg').value.trim();
-      if (!name || !mail || !msg || mail.indexOf('@') < 1){ say(UI.fill); return; }
-      if (submit.classList.contains('done')) return;
-      /* a static host has no server to receive the form, so the enquiry
-         goes out through the visitor's own mail app, addressed to the
-         office address published on the page. Nothing is stored or sent
-         anywhere else, and the fields stay filled in case no app opens. */
-      var link = $('a[href^="mailto:"]');
-      var to = link ? link.getAttribute('href').replace(/^mailto:/i, '').split('?')[0] : 'office@arc-trading.com';
-      var url = 'mailto:' + to +
-        '?subject=' + encodeURIComponent(UI.subject + ' — ' + name) +
-        '&body=' + encodeURIComponent(msg + '\n\n—\n' + name + '\n' + mail);
-      submit.classList.add('done');
-      $('.lbl', submit).textContent = UI.sent;
-      say(UI.thanks.replace('{mail}', to), 8000);
-      location.href = url;
-      setTimeout(function(){ submit.classList.remove('done'); $('.lbl', submit).textContent = UI.send; }, 4000);
-    });
   }
 
   /* ============================================================

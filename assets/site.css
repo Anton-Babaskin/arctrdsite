@@ -476,32 +476,6 @@ html.loaded .hero h1 .ch{animation:chIn .85s var(--ease) forwards}
 .ct{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,72px)}
 @media(max-width:980px){.ct{grid-template-columns:1fr}}
 .ct h2{font-size:clamp(34px,5vw,68px);margin-bottom:22px}
-.field{position:relative;margin-bottom:26px}
-.field input,.field textarea{
-  width:100%;background:transparent;border:0;border-bottom:1px solid var(--line-2);
-  padding:16px 2px 12px;font:inherit;font-size:16px;color:var(--ink);outline:none;resize:none;
-}
-.field textarea{min-height:120px}
-.field label{
-  position:absolute;left:2px;top:16px;color:var(--ink-2);font-size:16px;pointer-events:none;
-  transition:transform .35s var(--ease),font-size .35s var(--ease),color .35s var(--ease);transform-origin:left top;
-}
-.field input:focus + label,.field textarea:focus + label,
-.field input:not(:placeholder-shown) + label,.field textarea:not(:placeholder-shown) + label{
-  transform:translateY(-20px) scale(.72);color:var(--ink);
-}
-.field i{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--amber-2);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
-.field input:focus ~ i,.field textarea:focus ~ i{transform:scaleX(1)}
-.submit{position:relative;min-width:210px;justify-content:center}
-.submit .sp{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;display:none}
-.submit.loading .sp{display:block}
-.submit.loading .lbl{opacity:.6}
-@keyframes spin{to{transform:rotate(360deg)}}
-.submit.done{background:var(--amber);color:#141922}
-.check{width:18px;height:18px;display:none}
-.submit.done .check{display:block}
-.submit.done .sp{display:none}
-.check path{stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;animation:draw .5s var(--ease) forwards}
 
 .info{display:flex;flex-direction:column;gap:2px}
 .info__i{

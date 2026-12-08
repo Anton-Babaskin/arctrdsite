@@ -5,7 +5,7 @@
 ## Scope
 
 The public website https://arc-trading.com, published from the `main` branch of this repository.
-The site is static: there are no user accounts, no database and no server code. The contact form opens the visitor's own mail app and sends nothing by itself.
+The site is static: there are no user accounts, no forms, no database and no server code.
 
 ## Reporting a vulnerability
 
@@ -24,7 +24,7 @@ Examples of what is in scope: script injection (XSS), content or link substituti
 ### Что охватывает
 
 Публичный сайт https://arc-trading.com, который публикуется из ветки `main` этого репозитория.
-Сайт статический: нет учётных записей, базы данных и серверного кода. Форма на странице контактов открывает почтовую программу посетителя и сама ничего не отправляет.
+Сайт статический: нет учётных записей, форм, базы данных и серверного кода.
 
 ### Как сообщить об уязвимости
 
