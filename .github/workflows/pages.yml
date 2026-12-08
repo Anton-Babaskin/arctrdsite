@@ -1,0 +1,78 @@
+# Publishes the site to GitHub Pages.
+# Only the site's own files go out (the allowlist below): README, .github
+# and anything else in the repository stay off the public site.
+# Needs Settings → Pages → Source: "GitHub Actions". Until that is set the
+# workflow only checks the files and says so, without failing.
+
+name: Publish site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      source: ${{ steps.source.outputs.type }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Collect the public files
+        run: |
+          set -euo pipefail
+          mkdir _site
+          cp ./*.html _site/
+          cp -r assets img en tr service _site/
+          # nothing that looks private may sit inside the published folders
+          leaks=$(find _site -type f \( -name '.*' -o -name '*.md' -o -name '*.env' \
+            -o -name '*.key' -o -name '*.pem' -o -name '*.p12' -o -name '*.psd' \
+            -o -name '*.zip' -o -name '*.rar' -o -name '*.7z' -o -name '*.bak' -o -name '*~' \))
+          if [ -n "$leaks" ]; then
+            echo "::error::Files that must not be published:"; echo "$leaks"; exit 1
+          fi
+          echo "Publishing $(find _site -type f | wc -l) files:"
+          find _site -type f | sort
+
+      - name: Check the Pages source
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          type=$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq .build_type 2>/dev/null || echo none)
+          echo "type=$type" >> "$GITHUB_OUTPUT"
+          if [ "$type" != "workflow" ]; then
+            echo "::notice::Pages source is '$type'. Set Settings → Pages → Source to 'GitHub Actions' to publish from this workflow."
+          fi
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.source.outputs.type == 'workflow'
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.source == 'workflow'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

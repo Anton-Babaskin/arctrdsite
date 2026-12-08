@@ -1,173 +1,78 @@
-# ARC Trading — редизайн сайта (светлая тема)
+# ARC Trading — website
 
-Статический сайт из четырёх страниц. Без сборки, без зависимостей в репозитории:
-открывается как есть, раздаётся любым статическим хостингом, в том числе
-GitHub Pages.
+**English** · [Русский](README.ru.md)
 
-Сайт двуязычный. **Турецкий — язык по умолчанию, лежит в корне.** Английская
-версия — в папке `en/`, те же страницы один в один. Переключатель EN/TR в шапке
-ведёт на ту же страницу в другом языке, не на главную.
+Corporate website of **Arc Trading İç ve Dış Ticaret Limited Şirketi**, a metals and chemicals trading company in Istanbul.
 
-```
-index.html        TR, главная — слайдер-герой, о компании, 6 товаров, преимущества, контакты
-products.html     каталог — все 25 позиций с фильтром по группам
-about.html        о компании — чем торгуем, мощности, рынки, как работаем
-industries.html   отрасли — шесть секторов с фото, таблица «сектор → позиции»
-logistics.html    логистика — способы доставки, условия поставки, документы
-quality.html      качество — что фиксируется и когда, сертификаты, спецификации
-contact.html      контакты — форма, реквизиты, что указать в запросе
-product.html      карточка товара, рисуется по ?id=uN из данных в site.js
-en/*.html         то же самое по-английски, пути к ассетам через ../
-assets/site.css   вся типографика, палитра и компоненты
-assets/site.js    слайдер, каталог, анимации, форма
-img/              31 изображение, лежат в репозитории (2,4 МБ)
-.nojekyll         чтобы GitHub Pages не пропускал файлы через Jekyll
-```
+Live site: **https://arc-trading.com**
 
-## Публикация на GitHub Pages
+- Static site: HTML, CSS and plain JavaScript. No build step, no server code, no database.
+- Two languages: **Turkish** (default, site root) and **English** (`en/`). The EN/TR switch opens the same page in the other language.
+- Catalogue of 25 positions; every position has its own page, built from the data in `assets/site.js`.
 
-1. Создай репозиторий и положи содержимое этой папки в его **корень**
-   (`index.html` должен лежать рядом с `.git`, не во вложенной папке).
-2. Settings → Pages → Source: **Deploy from a branch**, ветка `main`, папка `/ (root)`.
-3. Через минуту сайт поднимется на `https://<пользователь>.github.io/<репозиторий>/`.
+## Structure
 
-Все ссылки внутри сайта относительные, так что он одинаково работает и в корне
-домена, и в подпапке `/<репозиторий>/`.
+| Path | What is inside |
+|---|---|
+| `index.html` | Home page: hero slider, about, featured products, advantages, contacts |
+| `products.html` | Full catalogue with a group filter |
+| `product.html` | Product page, rendered from `?id=uN` |
+| `about.html`, `industries.html`, `logistics.html`, `quality.html` | Company, sectors, delivery, quality and standards |
+| `contact.html` | Contacts, enquiry form, map |
+| `404.html` | "Page not found" |
+| `en/` | The same pages in English |
+| `tr/`, `service/` | Redirects that keep the old site's links working |
+| `assets/site.css` | All styles |
+| `assets/site.js` | Behaviour and catalogue data |
+| `img/` | Images |
+| `.github/workflows/pages.yml` | Publishing to GitHub Pages |
 
-Локально:
+## Run locally
 
-```
-npx http-server -p 8099 -s      # или python3 -m http.server 8099
+```bash
+python3 -m http.server 8099
 ```
 
-## Дизайн
+Open http://localhost:8099. All links are relative, so the site works both at a domain root and in a sub-folder.
 
-Палитра `#FFFFFF / #F6F7F9 / #EDEFF2`, единственный акцент — янтарный
-`#F5A623` из логотипа, тёмная поверхность `#11101f` (совпадает с фоном
-оригинального логотипа) только в футере, кнопках и CTA-блоках.
-Шрифты Inter Tight + Inter. Логотип — оригинальный `logo.png` с боевого сайта,
-на тёмной скруглённой плашке, потому что в файле непрозрачный тёмный фон.
+## Editing
 
-Жёлтый взят пипеткой из самого логотипа: `#FFC82C`. Им залиты кнопки, точки
-слайдера, кольца и всё, где цвет лежит плашкой под тёмным текстом. Тонкие
-линии, иконки и слово ARC в заголовке используют `#E5A900` — тот же тон,
-затемнённый, иначе на белом фоне он почти не виден.
+- **Products** — `PRODUCTS` (name, id, group), `FEATURED` (six on the home page), `INFO` / `INFO_TR` (descriptions), `SPEC` and `VOL` (specification and volume) in `assets/site.js`. The picture is `img/<id>.jpg`.
+- **Interface text** — the `UI` object in `assets/site.js`, one set per language with the same keys.
+- **Page text** — directly in the HTML; change the Turkish page and its copy in `en/` together.
+- **Cache** — after changing `site.css` or `site.js`, raise the `?v=` number in every page.
 
-Картинки лежат в `img/`, пережаты из оригиналов: 8,7 МБ → 2,4 МБ.
-Ничего внешнего, кроме шрифтов Google и GSAP/Lenis с CDN.
+## Publishing
 
-## Языки
+The site is published to GitHub Pages by the workflow in `.github/workflows/pages.yml` on every push to `main`.
+The workflow publishes **only the site files**: the HTML pages, `en/`, `tr/`, `service/`, `assets/`, `img/`.
+`README`, `.github/` and any other repository files never reach the public site.
 
-Язык страница объявляет сама: `<html lang="tr">` в корне, `<html lang="en" data-base="../">`
-в `en/`. Скрипт читает оба атрибута — `lang` выбирает словарь, `data-base`
-подставляет префикс к путям картинок. Поэтому один и тот же `site.js`
-обслуживает обе версии.
+One-time setting: **Settings → Pages → Source: GitHub Actions**. The custom domain `arc-trading.com` is set on the same page.
 
-В `assets/site.js` два набора данных: `INFO` (английский) и `INFO_TR`, ключи
-совпадают. Интерфейсные строки — в объекте `UI`. Названия товаров
-**не переводятся**: на собственной турецкой странице arc-trading.com они тоже
-оставлены по-английски.
+## Security
 
-Турецкие формулировки для исходных разделов сняты с arc-trading.com/tr/
-дословно — это текст самой компании, не мой перевод. Новые страницы
-(Endüstriler, Lojistik, Kalite, карточки товаров) переведены мной.
+- Every page carries a **Content Security Policy** (`<meta http-equiv="Content-Security-Policy">`): scripts, styles, fonts and frames load only from the sources listed there. When adding an external service, add its domain to the policy on **every** page.
+- External libraries are pinned to an exact version and checked with **Subresource Integrity** (`integrity="sha384-…"`): the browser refuses a file that was changed on the CDN. After changing a library version, compute the new hash:
 
-## Контент
+  ```bash
+  curl -s URL | openssl dgst -sha384 -binary | openssl base64 -A
+  ```
+- The contact form has no server behind it: it opens the visitor's mail app with a ready letter to the office address. Nothing is stored or sent to third parties.
+- Images go into the repository without metadata (camera, GPS, author, software).
+- No passwords, keys or personal notes in the repository: `.gitignore` blocks the common cases.
+- How to report a vulnerability: [SECURITY.md](SECURITY.md).
 
-Тексты, названия товаров, цифры мощностей и контакты с боевого сайта
-перенесены дословно. На главной каталог показывает **6 позиций**; список
-задаётся массивом `FEATURED` в `assets/site.js`, полный каталог из 25 позиций
-живёт в `PRODUCTS` там же и выводится на `products.html`.
+## Third-party components
 
-На экранах уже 700px витрина на главной превращается в горизонтальную
-карусель со snap-прокруткой и полосой прогресса под ней; последней картой идёт
-переход в полный каталог.
+| Component | Used for | License |
+|---|---|---|
+| [GSAP 3.12.5](https://gsap.com/) + ScrollTrigger | Scroll animations (cdnjs) | GreenSock standard license |
+| [Lenis 1.1.18](https://github.com/darkroomengineering/lenis) | Smooth scrolling (jsDelivr) | MIT |
+| [Inter, Inter Tight](https://fonts.google.com/) | Fonts (Google Fonts) | SIL OFL 1.1 |
+| Google Maps embed | Office map on the contact page | Google Maps terms |
 
-Клик по карточке открывает `product.html?id=uN` — описание позиции, чем она
-задаётся, где применяется, соседние позиции той же группы и переходы
-«предыдущая / следующая». Данные лежат в объекте `INFO` в `assets/site.js`,
-ключи совпадают с именами картинок. Кнопка «Request a quotation» уводит на
-`contact.html?product=…` и подставляет заготовку запроса в поле сообщения.
-Неизвестный `id` редиректит на каталог.
+## Rights
 
-Данные карточек перенесены со старого `arc-trading.com/service/`: месячный
-объём производства, список применений компании и таблица спецификации
-(размеры, марки стали, ГОСТы и ТУ). На старом сайте применения и таблицы были
-**картинками** `bl1.png`…`bl48.png` — скриншотами, нечитаемыми на телефоне;
-расшифрованы и пересобраны разметкой. Марки, номера стандартов и ТУ не
-переводятся ни на один язык.
-
-Заполнено 18 позиций из 25 — ровно столько было на старом сайте. Последние
-семь (`u19`–`u25`) там оставлены пустыми: есть заголовки, под ними ничего.
-У них вместо таблицы показывается блок «Spesifikasyon talep üzerine» с
-кнопкой на форму, куда подставляется название позиции.
-
-Описание позиции и список «чем задаётся» — общая отраслевая практика, её
-писал я. Конкретные марки и наличие там не заявлены.
-
-Страницы `about.html` и `logistics.html` — новый текст, написанный вокруг
-фактов с боевого сайта (GOST, мощности, ~600.000 mt в 2023, 20 000 человек в
-партнёрской сети, рынки СНГ и Европы). Никаких сертификаций, офисов или цифр,
-которых нет на оригинале, там не выдумано.
-
-## Шапка
-
-Тёмная полоса `#11101f` — тот же цвет, что фон файла логотипа, поэтому логотип
-в неё вписан без плашки. Пункты меню белые, подчёркивание и кнопка «Contact us»
-— жёлтые `#FFC82C`.
-
-## Герой
-
-Слайдер из 4 слайдов, автопрокрутка 7 секунд, Ken Burns-панорамирование,
-кроссфейд, точки с кольцом прогресса, счётчик 01/04, пауза на наведение,
-стрелки клавиатуры и свайп на тач-экранах.
-
-## Эффекты
-
-Заставка с логотипом показывается один раз за сессию браузера и только на
-главной (`sessionStorage`), на внутренних страницах её нет вообще — переходы
-мгновенные. Прогресс-бар чтения, кастомный
-курсор с magnetic-кнопками, посимвольная анимация заголовка на первом слайде,
-параллакс фонов и коллажей, scroll-reveal со стаггером, бегущая строка со всеми
-25 товарами, 3D-tilt карточек, FLIP-фильтрация каталога, count-up счётчики,
-floating-label форма с состояниями loading → галочка, копирование контактов,
-встроенная карта Google, обводной логотип во всю ширину футера.
-
-Карта не перехватывает жест прокрутки на телефоне: `pointer-events` у iframe
-выключены, пока по карте не тапнут (подсказка «Tap the map to move it»). На
-десктопе подсказки нет, карта живая сразу.
-`prefers-reduced-motion` глушит всё.
-
-**Ховеры работают только там, где есть настоящий курсор.** Все 35 hover-правил
-собраны в один блок `@media (hover:hover) and (pointer:fine)`. На тач-экранах
-`:hover` залипает после тапа и оставляет карточки в недожатом состоянии —
-вместо этого там короткие `:active`-отклики. Исключение сделано для `.active`
-в меню: этот класс не зависит от указателя и вынесен из ховер-селекторов.
-
-Ссылки на CSS и JS идут с версией (`?v=6`) — Pages и Safari кэшируют
-агрессивно, без версии правки доезжают через раз. При следующем изменении
-ассетов номер надо поднять.
-
-## Что доделать перед продакшеном
-
-1. **Водяные знаки.** Значительная часть исходных фото товаров идёт со стоковыми
-   watermark'ами — как минимум `u3` (HRS PLATE), `u5` (STEEL BEAM), `u6`
-   (STEEL ANGLE), `u7` (STEEL RODS), `u8` (STEEL MINE STAND), `u13`
-   (FERROSILICON). Нужен аудит всех 25 и замена.
-2. **Разрешение.** Полноширинные блоки (`.phero`, `.photoband`) используют
-   только `head.jpg` и `foot.jpg` (1920px) и `about1-3.jpg` (800px) — последние
-   на широких экранах тянутся. Фото товаров 600×600 в такие блоки ставить
-   нельзя, они размазываются; в карточках и плитках отраслей они работают.
-   Для продакшена нужны исходники от 1920px.
-3. **Форма** имитирует отправку (`setTimeout` в `assets/site.js`). GitHub Pages
-   статический, так что нужен внешний обработчик — Formspree, Getform,
-   Cloudflare Worker или почтовый эндпоинт на своём хостинге.
-4. **Карта** — встроенный Google Maps без API-ключа
-   (`maps.google.com/maps?...&output=embed`). Работает как есть, но это
-   неофициальный эндпоинт. Если понадобится гарантия — перейти на Maps Embed
-   API с ключом: адрес тот же, добавляется `key=`.
-5. **Версия TR** не сделана, переключатель ведёт на `arc-trading.com/tr/`.
-6. В названии газовой позиции на боевом сайте опечатка: `KRYPTONOXENONE
-   MIXTURE` вместо KRYPTON-XENON. Перенесено дословно.
-
-SEO намеренно не делался.
+Texts, photos and logo © Arc Trading İç ve Dış Ticaret Limited Şirketi. All rights reserved.
+No open-source license is granted: the code and content may not be reused without written permission.
