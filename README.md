@@ -17,7 +17,7 @@
 
 ## The client
 
-**Arc Trading İç ve Dış Ticaret Limited Şirketi** is an Istanbul-based metals and chemicals trading company: a strategic partner of mining and metallurgical enterprises across the CIS and Europe, selling to construction, shipbuilding and steelmaking buyers in Europe, the Middle East and North Africa.
+**Arc Trading İç ve Dış Ticaret Limited Şirketi** is an Istanbul-based metals and chemicals trading company: a strategic partner of mining and metallurgical enterprises worldwide, handling sourcing, trade support and logistics for construction, shipbuilding and steelmaking buyers in Europe, the Middle East, Africa and Asia.
 
 | 600 000 t | 20 000 | 4.7 Mt/y | 5.0 Mt/y | 3.9 Mt/y | 25 |
 |:---:|:---:|:---:|:---:|:---:|:---:|
